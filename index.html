@@ -1,0 +1,63 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>RouteBook</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+      body { font-family:sans-serif; margin:0; padding:1rem; background:#f8fafc; color:#0f172a; }
+      header { display:flex; gap:8px; align-items:center; margin-bottom:1rem; }
+      button { padding:6px 10px; border-radius:6px; border:1px solid #ccc; cursor:pointer; }
+      .card { background:#fff; padding:10px; border-radius:10px; margin:8px 0; border:1px solid #e2e8f0; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+      const LS_KEY = 'routebook:data:v1';
+      const todayISO = d => new Date(d).toISOString().slice(0,10);
+
+      function RouteBook() {
+        const [accounts, setAccounts] = useState(() => {
+          try { return JSON.parse(localStorage.getItem(LS_KEY)) || []; } catch { return []; }
+        });
+        const [name, setName] = useState('');
+
+        useEffect(() => {
+          try { localStorage.setItem(LS_KEY, JSON.stringify(accounts)); } catch {}
+        }, [accounts]);
+
+        const add = () => {
+          if (!name.trim()) return;
+          setAccounts([...accounts, { id: Math.random(), name, date: todayISO(Date.now()) }]);
+          setName('');
+        };
+
+        const del = id => setAccounts(accounts.filter(a => a.id !== id));
+
+        return (
+          <div>
+            <header>
+              <input value={name} onChange={e => setName(e.target.value)} placeholder="New account name" />
+              <button onClick={add}>Add</button>
+              <button onClick={() => setAccounts([])}>Clear All</button>
+            </header>
+            {accounts.map(a => (
+              <div key={a.id} className="card">
+                <b>{a.name}</b><br />
+                <small>{a.date}</small><br />
+                <button onClick={() => del(a.id)}>Delete</button>
+              </div>
+            ))}
+            {accounts.length === 0 && <p style={{color:'#64748b'}}>No accounts yet.</p>}
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<RouteBook />);
+    </script>
+  </body>
+</html>
